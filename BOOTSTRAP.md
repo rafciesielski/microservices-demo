@@ -122,3 +122,39 @@ Start with read-only exploration. All three interfaces also provide actions that
 - [Lazygit](https://terminaltrove.com/lazygit/)
 
 The initial manifest pins selected versions rather than automatically taking the newest releases. Language runtimes, Helm, Skaffold and AI tools can be added later when needed.
+
+## 8. Initialize Backlog.md
+
+Backlog.md and Node.js are installed through mise. Initialize the backlog only if the project does not already contain `backlog.config.yml` and the `backlog/` directory.
+
+```bash
+backlog init "Project Warsaw"
+```
+
+Select the following options:
+
+| Setting | Value |
+| --- | --- |
+| Project files | `backlog/` (default) |
+| Configuration | `backlog.config.yml` in the project root |
+| Task prefix | `task` (default) |
+| Advanced settings | No |
+| Install instructions in AGENTS.md | No |
+
+Git integration is enabled. Keep the backlog directory and configuration under version control. Existing checkouts do not need to be initialized again.
+
+### Usage
+
+```bash
+backlog task list
+backlog board
+backlog browser --port 8090
+```
+
+Create a task when needed, for example:
+
+```bash
+backlog task create "Replace Redis with Valkey"
+```
+
+Reference: [Backlog.md](https://github.com/MrLesk/Backlog.md).
