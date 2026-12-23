@@ -11,6 +11,7 @@ node = "24.24.0"
 "npm:@openai/codex" = "0.179.0"
 "npm:tokscale" = "4.27.1"
 zellij = "0.46.1"
+gh = "2.108.0"
 
 [task_config]
 includes = [".mise/k8s.toml", ".mise/app.toml", ".mise/monitor.toml"]
