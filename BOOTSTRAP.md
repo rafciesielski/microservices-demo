@@ -73,77 +73,85 @@ mise --version
 
 Reference: [mise installation](https://mise.jdx.dev/installing-mise.html).
 
-## 4. Clone the project
+## 4. Clone Project Warsaw
 
-Create a fork on GitHub if you want to push your changes there. Clone your fork, or use the upstream repository for a local experiment. Use a new directory.
+Clone the existing fork and the active Warsaw branch:
 
 ```bash
 mkdir -p ~/projects
 cd ~/projects
-git clone https://github.com/GoogleCloudPlatform/microservices-demo.git warsaw
+git clone --branch warsaw-v2 https://github.com/rafciesielski/microservices-demo.git warsaw
 cd warsaw
+git remote add upstream https://github.com/GoogleCloudPlatform/microservices-demo.git
+git remote -v
 ```
 
-For WSL2, keep the repository in the Linux filesystem rather than under /mnt/c.
+For WSL2, keep the repository in the Linux filesystem rather than under /mnt/c. The upstream remote is only required once per clone. The original source is [Google Online Boutique](https://github.com/GoogleCloudPlatform/microservices-demo).
 
 ## 5. Install project tools
 
-Place the supplied `mise.toml` in the repository root. Read it before trusting it.
+The repository already contains `mise.toml`, task definitions under `.mise/`, and the Zellij layout under `.zellij/`. Review the configuration before trusting it.
 
 ```bash
 mise trust
 mise install
 mise ls
+mise tasks
 ```
 
-The manifest installs the Kubernetes client, k3d and three terminal interfaces. Docker Engine and mise itself are host prerequisites, not project tools.
+The manifest manages tool versions, including Kubernetes clients, terminal tools, Node.js, Backlog.md and AI tooling. Do not reinstall these tools manually. Docker Engine and mise itself are host prerequisites.
 
 ## 6. Start the local cluster
+
+Create the cluster on a fresh machine:
 
 ```bash
 mise run k8s:create
 mise run k8s:status
 ```
 
-The selected kubectl minor version matches the k3s minor version reported by the previous Warsaw k3d installation. Check the actual server version on the new installation.
+For an existing, stopped cluster, use `mise run k8s:start` instead. Use `mise run k8s:stop` to stop it without deleting it.
 
 ## 7. Explore the terminal tools
 
 | Command | Purpose |
 | --- | --- |
-| `k9s --context k3d-warsaw` | Browse pods, deployments, services and logs. |
+| `mise run k8s:k9s` | Browse Kubernetes pods, deployments, services and logs. |
 | `lazydocker` | Browse Docker containers, images, volumes and logs. |
 | `lazygit` | Browse Git changes, commits and branches. |
+| `btop` | Monitor CPU, memory, disks and network transfer. |
+| `stern --context k3d-warsaw -n default .` | Follow logs from multiple application pods. |
+| `kubectl --context k3d-warsaw top pods -A` | Inspect Kubernetes pod resource usage. |
+| `tokscale` | Inspect local coding-agent token usage. |
 
-Start with read-only exploration. All three interfaces also provide actions that modify resources; review those actions before confirming.
+Start with read-only exploration. Review actions that modify resources before confirming.
 
 - [K9s](https://terminaltrove.com/k9s/)
 - [Lazydocker](https://terminaltrove.com/lazydocker/)
 - [Lazygit](https://terminaltrove.com/lazygit/)
+- [btop](https://terminaltrove.com/btop/)
+- [Stern](https://github.com/stern/stern)
+- [Tokscale](https://terminaltrove.com/tokscale/)
 
-The initial manifest pins selected versions rather than automatically taking the newest releases. Language runtimes, Helm, Skaffold and AI tools can be added later when needed.
+The manifest pins tool versions. Add other tools and language runtimes only when needed.
 
-## 8. Initialize Backlog.md
+## 8. Use Backlog.md
 
-Backlog.md and Node.js are installed through mise. Initialize the backlog only if the project does not already contain `backlog.config.yml` and the `backlog/` directory.
+Backlog.md is already initialized in the repository. Do not run `backlog init` on a normal checkout.
 
-```bash
-backlog init "Project Warsaw"
-```
-
-Select the following options:
+The initial configuration is:
 
 | Setting | Value |
 | --- | --- |
-| Project files | `backlog/` (default) |
+| Project name | Project Warsaw |
+| Project files | `backlog/` |
 | Configuration | `backlog.config.yml` in the project root |
-| Task prefix | `task` (default) |
+| Task prefix | `task` |
 | Advanced settings | No |
 | Install instructions in AGENTS.md | No |
+| Git integration | Enabled |
 
-Git integration is enabled. Keep the backlog directory and configuration under version control. Existing checkouts do not need to be initialized again.
-
-### Usage
+Use the native CLI for daily work:
 
 ```bash
 backlog task list
@@ -151,10 +159,79 @@ backlog board
 backlog browser --port 8090
 ```
 
-Create a task when needed, for example:
-
-```bash
-backlog task create "Replace Redis with Valkey"
-```
+Task titles follow the `[Component] Action` convention. For example, `[Cart] Evaluate Redis alternatives`. Add a description, labels, acceptance criteria and Definition of Done when useful. Only create tasks that are not already in the backlog.
 
 Reference: [Backlog.md](https://github.com/MrLesk/Backlog.md).
+
+## 9. Authenticate with GitHub
+
+GitHub CLI is installed through mise. Authenticate on each new machine:
+
+```bash
+gh auth login
+gh auth setup-git
+gh auth status
+```
+
+Choose GitHub.com and HTTPS when prompted. Set your Git commit name and email if they are not configured already.
+
+On a minimal WSL installation, GitHub CLI may store credentials in a local plaintext file rather than a system keyring. Prefer a system credential store when available. Never copy credentials into the repository or commit tokens, API keys or personal authentication files.
+
+## 10. Authenticate with Codex
+
+Codex CLI is installed through mise.
+
+```bash
+codex --version
+codex login
+```
+
+Use your ChatGPT account. Run `codex` from the repository root when needed. Tokscale can read local session records; no Tokscale account or API key is required for basic token statistics.
+
+```bash
+tokscale
+tokscale codex status
+```
+
+## 11. Deploy the application
+
+With the cluster running:
+
+```bash
+mise run app:deploy
+mise run app:status
+mise run app:forward
+```
+
+Wait for the application pods to be ready before port-forwarding. Open [http://localhost:8080](http://localhost:8080) in your browser. The port-forward task must remain running while you use the application.
+
+## 12. Start the terminal workspace
+
+Start the local cluster first so that Kubernetes panes can connect.
+
+```bash
+mise run workspace
+```
+
+The Zellij workspace contains:
+
+1. Backlog
+2. Kubernetes
+3. Agents
+4. AI Usage
+5. Development
+
+Use `zellij list-sessions` to inspect existing sessions. Reconnect to an active session with:
+
+```bash
+zellij attach warsaw
+```
+
+To recreate the layout when the old session has exited, delete only the saved, dead Warsaw session and launch the workspace again:
+
+```bash
+zellij delete-session warsaw
+mise run workspace
+```
+
+Reference: [Zellij documentation](https://zellij.dev/documentation/).
