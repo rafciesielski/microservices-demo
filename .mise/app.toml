@@ -1,0 +1,14 @@
+["app:deploy"]
+run = "kubectl --context k3d-warsaw apply -f release/kubernetes-manifests.yaml"
+
+["app:forward"]
+run = "kubectl --context k3d-warsaw port-forward svc/frontend 8080:80"
+
+["app:status"]
+run = "kubectl --context k3d-warsaw get pods"
+
+["app:delete"]
+run = "kubectl --context k3d-warsaw delete -f release/kubernetes-manifests.yaml"
+
+["app:logs"]
+run = "stern --context k3d-warsaw -n default ."

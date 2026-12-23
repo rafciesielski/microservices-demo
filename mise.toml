@@ -1,0 +1,11 @@
+[tools]
+k3d = "5.9.0"
+kubectl = "1.35.12"
+k9s = "0.60.0"
+lazydocker = "0.25.2"
+lazygit = "0.62.0"
+btop = "1.4.8"
+stern = "1.35.0"
+
+[task_config]
+includes = [".mise/k8s.toml", ".mise/app.toml", ".mise/monitor.toml"]

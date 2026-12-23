@@ -1,0 +1,8 @@
+["monitor:system"]
+run = "btop"
+
+["monitor:docker"]
+run = "docker stats"
+
+["monitor:k8s"]
+run = "kubectl --context k3d-warsaw top pods -A"

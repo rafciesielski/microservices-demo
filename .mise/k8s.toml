@@ -1,0 +1,14 @@
+["k8s:create"]
+run = "k3d cluster create warsaw --servers 1 --agents 0"
+
+["k8s:start"]
+run = "k3d cluster start warsaw"
+
+["k8s:stop"]
+run = "k3d cluster stop warsaw"
+
+["k8s:status"]
+run = "kubectl --context k3d-warsaw get nodes"
+
+["k8s:k9s"]
+run = "k9s --context k3d-warsaw"
