@@ -27,3 +27,9 @@ pkg/
 release/wi-kubernetes-manifests.yaml
 vendor/
 gha-creds-*.json
+
+target/
+.bsp/
+.bloop/
+.metals/
+.scala-build/
