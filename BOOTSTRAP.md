@@ -205,33 +205,67 @@ mise run app:forward
 
 Wait for the application pods to be ready before port-forwarding. Open [http://localhost:8080](http://localhost:8080) in your browser. The port-forward task must remain running while you use the application.
 
-## 12. Start the terminal workspace
+## 12. Start the terminal workspaces
 
-Start the local cluster first so that Kubernetes panes can connect.
-
-```bash
-mise run workspace
-```
-
-The Zellij workspace contains:
-
-1. Backlog
-2. Kubernetes
-3. Agents
-4. AI Usage
-5. Development
-
-Use `zellij list-sessions` to inspect existing sessions. Reconnect to an active session with:
+### Development workspace
 
 ```bash
-zellij attach warsaw
+mise run workspace:dev
 ```
 
-To recreate the layout when the old session has exited, delete only the saved, dead Warsaw session and launch the workspace again:
+The workspace contains:
+
+1. backlog
+2. codex
+3. tokscale
+4. lazygit
+5. cmd
+
+### Runtime workspace
+
+Start the local Kubernetes cluster first.
 
 ```bash
-zellij delete-session warsaw
-mise run workspace
+mise run workspace:runtime
 ```
+
+The workspace contains:
+
+1. btop
+2. lazydocker
+3. k9s
+4. stern
+5. cmd
+
+### Session management
+
+List existing Zellij sessions:
+
+```bash
+zellij list-sessions
+```
+
+Reconnect to an existing session:
+
+```bash
+zellij attach warsaw-dev
+zellij attach warsaw-runtime
+```
+
+To recreate a workspace layout, exit the corresponding session and delete its saved state:
+
+```bash
+zellij delete-session warsaw-dev
+mise run workspace:dev
+```
+
+Or:
+
+```bash
+zellij delete-session warsaw-runtime
+mise run workspace:runtime
+```
+
+Only delete sessions that have exited and contain no work you need to restore.
 
 Reference: [Zellij documentation](https://zellij.dev/documentation/).
