@@ -1,0 +1,33 @@
+layout {
+    default_tab_template {
+        pane size=1 borderless=true {
+            plugin location="zellij:tab-bar"
+        }
+        children
+        pane size=2 borderless=true {
+            plugin location="zellij:status-bar"
+        }
+    }
+
+    tab name="backlog" focus=true {
+        pane command="backlog" {
+            args "board"
+        }
+    }
+
+    tab name="codex" {
+        pane command="codex" start_suspended=true
+    }
+
+    tab name="tokscale" {
+        pane command="tokscale"
+    }
+
+    tab name="lazygit" {
+        pane command="lazygit"
+    }
+
+    tab name="cmd" {
+        pane
+    }
+}

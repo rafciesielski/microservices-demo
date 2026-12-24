@@ -16,5 +16,10 @@ gh = "2.108.0"
 [task_config]
 includes = [".mise/k8s.toml", ".mise/app.toml", ".mise/monitor.toml"]
 
-[tasks.workspace]
-run = "zellij --session warsaw --new-session-with-layout .zellij/warsaw.kdl"
+[tasks."workspace:dev"]
+description = "Open development workspace"
+run = "zellij attach warsaw-dev || zellij --session warsaw-dev --new-session-with-layout .zellij/development.kdl"
+
+[tasks."workspace:runtime"]
+description = "Open runtime workspace"
+run = "zellij attach warsaw-runtime || zellij --session warsaw-runtime --new-session-with-layout .zellij/runtime.kdl"
